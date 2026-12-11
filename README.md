@@ -52,7 +52,13 @@ On Windows, run Make from Git Bash/MSYS and use a path form accepted by that env
 make SDK_BASE=/d/esp/ESP8266_NONOS_SDK
 ```
 
-The default SDK location is `$HOME/ESP8266_NONOS_SDK`. Override it if yours differs, either on the command line or in an optional local `Makefile.local` file (ignored by Git). The Makefile accepts `XTENSA`, `PYTHON`, and `FLASH_SIZE` overrides as well. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
+For a fresh clone, copy `Makefile.local.example` to `Makefile.local`, then edit the paths for your computer:
+
+```sh
+cp Makefile.local.example Makefile.local
+```
+
+Set `SDK_BASE` to the ESP8266 **NonOS** SDK and `XTENSA` to the matching NonOS compiler prefix (the path before `gcc`, ending in `xtensa-lx106-elf-`). Do not mix in the ESP8266 RTOS SDK or its toolchain. `Makefile.local` is ignored by Git, so personal paths are not published. The default SDK location is `$HOME/ESP8266_NONOS_SDK` if you do not create a local file. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
 
 ## Flashing
 
