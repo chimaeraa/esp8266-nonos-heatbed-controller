@@ -1,0 +1,11 @@
+# Build outputs
+/build/
+/bin/
+/*.out
+
+# Local editor and shell state
+/.history/
+/.vscode/
+/.clangd
+/starter-template/
+*.stackdump
