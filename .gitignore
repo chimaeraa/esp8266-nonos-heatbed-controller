@@ -8,4 +8,5 @@
 /.vscode/
 /.clangd
 /starter-template/
+/Makefile.local
 *.stackdump

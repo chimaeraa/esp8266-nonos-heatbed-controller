@@ -52,7 +52,7 @@ On Windows, run Make from Git Bash/MSYS and use a path form accepted by that env
 make SDK_BASE=/d/esp/ESP8266_NONOS_SDK
 ```
 
-The default SDK location is `$HOME/ESP8266_NONOS_SDK`. Override it if yours differs. The Makefile accepts `XTENSA`, `PYTHON`, and `FLASH_SIZE` overrides as well. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
+The default SDK location is `$HOME/ESP8266_NONOS_SDK`. Override it if yours differs, either on the command line or in an optional local `Makefile.local` file (ignored by Git). The Makefile accepts `XTENSA`, `PYTHON`, and `FLASH_SIZE` overrides as well. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
 
 ## Flashing
 

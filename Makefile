@@ -3,6 +3,7 @@
 # ===================================================================
 
 TARGET = heatbed
+-include Makefile.local
 SDK_BASE ?= $(HOME)/ESP8266_NONOS_SDK
 ESPPORT ?= COM5
 ESPBAUD ?= 921600
