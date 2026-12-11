@@ -165,7 +165,6 @@ void ICACHE_FLASH_ATTR pid_loop(void *arg) {
     }
 
     float output = curve_output + overTargetCorrection + Ki * integral;
-
     if (output > 255.0) output = 255.0; // Keep PI output within its 0-255 range.
     if (output < 0.0)   output = 0.0;
 
@@ -198,7 +197,7 @@ void ICACHE_FLASH_ATTR pid_loop(void *arg) {
  */
 void user_init(void)
 {
-    uart_div_modify(0, UART_CLK_FREQ / 115200);
+    uart_div_modify(0, UART_CLK_FREQ / 74880); // Match the ESP8266 ROM boot log baud rate.
     os_printf("\nNonOS Heatbed Controller Started\n");
 
     // Start an independent 20 Hz GPIO PWM timer (50 x 1 ms ticks).

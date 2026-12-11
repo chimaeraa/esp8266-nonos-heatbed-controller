@@ -9,7 +9,7 @@ ESPPORT ?= COM5
 ESPBAUD ?= 921600
 FLASH_SIZE_MAP ?= 6
 FLASH_SIZE ?= 4MB-c1
-PYTHON ?= python
+PYTHON ?= python3
 
 ifneq ($(FLASH_SIZE_MAP),6)
 $(error This project uses the 4MB 1MB+1MB SPI_FLASH_SIZE_MAP; update the partition table before changing it)
@@ -28,7 +28,7 @@ LD_SCRIPT = $(SDK_BASE)/ld/eagle.app.v6.new.2048.ld
 LDFLAGS = -nostdlib -mlongcalls -mtext-section-literals -Wl,-EL \
 	-Wl,--no-check-sections -Wl,--gc-sections -Wl,-u,call_user_start1 \
 	-Wl,-static -T$(LD_SCRIPT) -L$(SDK_BASE)/lib \
-	-Wl,--start-group -lc -lm -lgcc -lhal -lphy -lpp -lnet80211 -llwip \
+	-Wl,--start-group -lc -lm -lgcc -lpwm -lhal -lphy -lpp -lnet80211 -llwip \
 	-lwpa -lcrypto -lmain -ldriver -Wl,--end-group
 
 SRC_DIR = user
@@ -42,11 +42,16 @@ APP_BIN = $(BIN_DIR)/$(TARGET).bin
 
 all: $(APP_BIN)
 
-$(APP_BIN): $(TARGET).out
-	@mkdir -p $(BIN_DIR)
-	$(PYTHON) -m esptool --chip esp8266 elf2image --version 2 \
-		--flash-mode qio --flash-freq 40m --flash-size $(FLASH_SIZE) \
-		--output $@ $<
+$(APP_BIN): $(TARGET).out tools/gen_appbin_compat.py $(SDK_BASE)/tools/gen_appbin.py
+	@mkdir -p $(BUILD_DIR) $(BIN_DIR)
+	cd $(BUILD_DIR) && \
+		$(OBJCOPY) --only-section .text -O binary ../$(TARGET).out eagle.app.v6.text.bin && \
+		$(OBJCOPY) --only-section .data -O binary ../$(TARGET).out eagle.app.v6.data.bin && \
+		$(OBJCOPY) --only-section .rodata -O binary ../$(TARGET).out eagle.app.v6.rodata.bin && \
+		$(OBJCOPY) --only-section .irom0.text -O binary ../$(TARGET).out eagle.app.v6.irom0text.bin && \
+		PATH="$(dir $(XTENSA)):$$PATH" COMPILE=gcc $(PYTHON) ../tools/gen_appbin_compat.py \
+			$(SDK_BASE)/tools/gen_appbin.py ../$(TARGET).out 2 0 0 $(FLASH_SIZE_MAP) 1 && \
+		cp eagle.app.flash.bin ../$(APP_BIN)
 
 $(TARGET).out: $(OBJECTS) $(LD_SCRIPT)
 	$(LD) $(OBJECTS) $(LDFLAGS) -o $@
@@ -65,6 +70,7 @@ flash: all
 	$(PYTHON) -m esptool --chip esp8266 --port $(ESPPORT) --baud $(ESPBAUD) \
 		write-flash --flash-mode qio --flash-freq 40m --flash-size $(FLASH_SIZE) \
 		0x00000 $(SDK_BASE)/bin/boot_v1.7.bin \
+		0x001000 $(APP_BIN) \
+		0x0FE000 $(SDK_BASE)/bin/blank.bin \
 		0x3FC000 $(SDK_BASE)/bin/esp_init_data_default_v08.bin \
-		0x101000 $(APP_BIN) \
 		0x3FE000 $(SDK_BASE)/bin/blank.bin

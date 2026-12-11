@@ -15,7 +15,7 @@ The code is configured for a NodeMCU-style ESP8266 board:
 | ADC divider | 10.04 kOhm external resistor from A0 to ground, in parallel with the NodeMCU A0 board divider |
 | ADC calibration | 3.13 V full-scale ADC input range used by the firmware |
 | Flash | 4 MB flash, NonOS SDK partition map 6, two OTA partitions |
-| UART | 115200 baud for firmware log output |
+| UART | 74880 baud for firmware log output |
 
 These are firmware assumptions, not universal ESP8266 specifications. ESP-12 modules, bare ESP8266 modules, and different NodeMCU revisions may have different A0 input ranges and dividers. Verify the exact board schematic, resistor values, sensor wiring, supply voltage, and driver polarity before powering the circuit. The thermistor measurement and GPIO polarity must be recalibrated if your hardware differs.
 
@@ -37,7 +37,7 @@ Install or locate:
 
 1. The ESP8266 NonOS SDK, including its `include`, `lib`, `ld`, and `bin` directories.
 2. The `xtensa-lx106-elf-gcc` toolchain, available on `PATH` in the shell that runs Make.
-3. GNU Make and Python 3, with `esptool` installed for image creation and flashing (`python -m pip install esptool`).
+3. GNU Make and Python 3, with `esptool` installed for flashing (`python -m pip install esptool`).
 4. A Git Bash/MSYS-compatible shell on Windows, or a Unix-like shell with the equivalent tools.
 
 Set `SDK_BASE` to your SDK directory and make sure the compiler and Python are available:
@@ -52,13 +52,7 @@ On Windows, run Make from Git Bash/MSYS and use a path form accepted by that env
 make SDK_BASE=/d/esp/ESP8266_NONOS_SDK
 ```
 
-For a fresh clone, copy `Makefile.local.example` to `Makefile.local`, then edit the paths for your computer:
-
-```sh
-cp Makefile.local.example Makefile.local
-```
-
-Set `SDK_BASE` to the ESP8266 **NonOS** SDK and `XTENSA` to the matching NonOS compiler prefix (the path before `gcc`, ending in `xtensa-lx106-elf-`). Do not mix in the ESP8266 RTOS SDK or its toolchain. `Makefile.local` is ignored by Git, so personal paths are not published. The default SDK location is `$HOME/ESP8266_NONOS_SDK` if you do not create a local file. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
+The default SDK location is `$HOME/ESP8266_NONOS_SDK`. Override it if yours differs, either on the command line or in an optional local `Makefile.local` file (ignored by Git). The Makefile accepts `XTENSA`, `PYTHON`, and `FLASH_SIZE` overrides as well. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
 
 ## Flashing
 
@@ -82,12 +76,23 @@ To erase the device instead:
 make erase_flash ESPPORT=COM5
 ```
 
-The Makefile currently assumes the SDK's `boot_v1.7.bin`, `esp_init_data_default_v08.bin`, and `blank.bin` files and the project's 4 MB/map-6 OTA layout. Do not change flash map, flash size, partition offsets, or image addresses independently; they must remain consistent with the board and SDK.
+The Makefile builds an SDK-compatible `user1` image and assumes the SDK's `boot_v1.7.bin`, `esp_init_data_default_v08.bin`, and `blank.bin` files and the project's 4 MB/map-6 OTA layout. It writes the bootloader at `0x00000`, user1 at `0x001000`, blank sectors at `0x0FE000` and `0x3FE000`, and init data at `0x3FC000`. These offsets follow the ESP8266 NonOS SDK documentation; do not change them independently.
+
+To recover from a full chip erase, build and flash with the board's serial port selected:
+
+```sh
+make erase_flash ESPPORT=COM5
+make flash ESPPORT=COM5
+```
+
+The flash target rebuilds the firmware and writes all required boot, application, initialization, and blank-sector images. `0x101000` is reserved for a separately generated `user2` OTA image.
+
+The application serial output uses 74880 baud. Some serial monitors toggle DTR/RTS when opened and can put the ESP8266 into UART download mode; disable auto-reset or DTR/RTS if reset prints `boot mode:(1,...)` instead of starting the application.
 
 ## Adapting this template
 
 Before making a new board project, inspect the pin and sensor definitions, analog input range, calibration values, control limits, flash map, and `Makefile`. Update the board assumptions in this README when those change. Keep credentials out of source control, build with warnings enabled, and validate output behavior with the heater disconnected before connecting any powered load.
 
-## Reusable starter template
+## Use as a GitHub template
 
-For a clean, heater-free NonOS starter, use the separate [ESP8266 NonOS Board Template](https://github.com/chimaeraa/esp8266-nonos-board-template). It has a minimal application entry point and setup notes without the heatbed-specific sensor or control logic.
+After this repository has been pushed to GitHub, open its **Settings → General** page and enable **Template repository**. Future projects can then use **Use this template** to create their own repository with the board documentation and starter firmware.
