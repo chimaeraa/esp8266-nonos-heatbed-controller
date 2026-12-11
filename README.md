@@ -36,23 +36,27 @@ This project uses the **ESP8266 NonOS SDK** and the **Xtensa LX106 GCC toolchain
 Install or locate:
 
 1. The ESP8266 NonOS SDK, including its `include`, `lib`, `ld`, and `bin` directories.
-2. The `xtensa-lx106-elf-gcc` toolchain, available on `PATH` in the shell that runs Make.
+2. The matching Xtensa LX106 GCC toolchain; set `XTENSA` to its compiler prefix.
 3. GNU Make and Python 3, with `esptool` installed for flashing (`python -m pip install esptool`).
 4. A Git Bash/MSYS-compatible shell on Windows, or a Unix-like shell with the equivalent tools.
 
-Set `SDK_BASE` to your SDK directory and make sure the compiler and Python are available:
+Set the NonOS SDK, compiler prefix, and Python interpreter for your system. For repeat builds, copy the example to the ignored local config and edit its paths:
 
 ```sh
-make SDK_BASE=/path/to/ESP8266_NONOS_SDK
+cp Makefile.local.example Makefile.local
+make
 ```
 
-On Windows, run Make from Git Bash/MSYS and use a path form accepted by that environment, for example:
+Alternatively, pass the paths directly to Make:
 
 ```sh
-make SDK_BASE=/d/esp/ESP8266_NONOS_SDK
+make SDK_BASE=/path/to/ESP8266_NONOS_SDK \
+     XTENSA=/path/to/xtensa-lx106-elf/bin/xtensa-lx106-elf- \
+     PYTHON=python3
 ```
 
-The default SDK location is `$HOME/ESP8266_NONOS_SDK`. Override it if yours differs, either on the command line or in an optional local `Makefile.local` file (ignored by Git). The Makefile accepts `XTENSA`, `PYTHON`, and `FLASH_SIZE` overrides as well. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
+On Windows, run Make from Git Bash/MSYS and use paths it understands, such as `/d/path/to/ESP8266_NONOS_SDK`. `XTENSA` is the compiler prefix ending in `xtensa-lx106-elf-`. Install esptool into the selected Python for flashing. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
+The workspace starts `bash` by command name; if your Git Bash/MSYS executable is not on `PATH`, edit the workspace terminal profile or use that shell directly.
 
 ## Flashing
 

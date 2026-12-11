@@ -3,5 +3,14 @@
 		{
 			"path": "."
 		}
-	]
+	],
+	"settings": {
+		"terminal.integrated.profiles.windows": {
+			"Git Bash": {
+				"path": "bash",
+				"args": ["--login", "-i"]
+			}
+		},
+		"terminal.integrated.defaultProfile.windows": "Git Bash"
+	}
 }

@@ -1,5 +1,5 @@
-# Copy this file to Makefile.local and edit the values for your machine.
+# Copy to Makefile.local and set paths for your system.
 # Use the ESP8266 NonOS SDK and its matching Xtensa LX106 toolchain.
 SDK_BASE = /path/to/ESP8266_NONOS_SDK
-XTENSA = /path/to/nonos-toolchain/bin/xtensa-lx106-elf-
+XTENSA = /path/to/xtensa-lx106-elf/bin/xtensa-lx106-elf-
 PYTHON = python3

@@ -49,8 +49,9 @@ $(APP_BIN): $(TARGET).out tools/gen_appbin_compat.py $(SDK_BASE)/tools/gen_appbi
 		$(OBJCOPY) --only-section .data -O binary ../$(TARGET).out eagle.app.v6.data.bin && \
 		$(OBJCOPY) --only-section .rodata -O binary ../$(TARGET).out eagle.app.v6.rodata.bin && \
 		$(OBJCOPY) --only-section .irom0.text -O binary ../$(TARGET).out eagle.app.v6.irom0text.bin && \
-		PATH="$(dir $(XTENSA)):$$PATH" COMPILE=gcc $(PYTHON) ../tools/gen_appbin_compat.py \
-			$(SDK_BASE)/tools/gen_appbin.py ../$(TARGET).out 2 0 0 $(FLASH_SIZE_MAP) 1 && \
+		COMPILE=gcc $(PYTHON) ../tools/gen_appbin_compat.py \
+			$(SDK_BASE)/tools/gen_appbin.py --toolchain-prefix "$(XTENSA)" \
+			../$(TARGET).out 2 0 0 $(FLASH_SIZE_MAP) 1 && \
 		cp eagle.app.flash.bin ../$(APP_BIN)
 
 $(TARGET).out: $(OBJECTS) $(LD_SCRIPT)
