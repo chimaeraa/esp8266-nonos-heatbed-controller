@@ -1,0 +1,22 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"terminal.integrated.profiles.windows": {
+			"ESP8266-NonOS-Shell": {
+				"path": "C:\\path\\to\\msys32\\usr\\bin\\bash.exe",
+				"args": ["--login", "-i"],
+				"env": {
+					"MSYSTEM": "MINGW32",
+					"CHERE_INVOKING": "1",
+					"MSYS2_PATH_TYPE": "inherit",
+					"PATH": "C:\\path\\to\\msys32\\usr\\bin;C:\\path\\to\\msys32\\opt\\xtensa-lx106-elf\\bin"
+				}
+			}
+		},
+		"terminal.integrated.defaultProfile.windows": "ESP8266-NonOS-Shell"
+	}
+}

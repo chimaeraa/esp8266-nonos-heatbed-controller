@@ -58,6 +58,8 @@ make SDK_BASE=/path/to/ESP8266_NONOS_SDK \
 On Windows, run Make from Git Bash/MSYS and use paths it understands, such as `/d/path/to/ESP8266_NONOS_SDK`. `XTENSA` is the compiler prefix ending in `xtensa-lx106-elf-`. Install esptool into the selected Python for flashing. A successful build writes `bin/heatbed.bin` and `heatbed.out`; these are generated artifacts and are not tracked in Git.
 The workspace starts `bash` by command name; if your Git Bash/MSYS executable is not on `PATH`, edit the workspace terminal profile or use that shell directly.
 
+For VS Code, copy `ESP8266-NONOS-HeatBead.example.code-workspace` to `ESP8266-NONOS-HeatBead.code-workspace` and set its terminal path and `PATH` entries for your MSYS2 installation. The copied workspace and `Makefile.local` are ignored, so machine-specific paths stay local.
+
 ## Flashing
 
 **Confirm the serial port, flash size, partition layout, and connected board before running either command.** The flash target erases/writes flash addresses and uses SDK boot/init data files.

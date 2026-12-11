@@ -9,4 +9,5 @@
 /.clangd
 /starter-template/
 /Makefile.local
+/ESP8266-NONOS-HeatBead.code-workspace
 *.stackdump
